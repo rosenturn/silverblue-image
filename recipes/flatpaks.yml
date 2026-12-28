@@ -1,0 +1,31 @@
+---
+# yaml-language-server: $schema=https://schema.blue-build.org/module-list-v1.json
+modules:
+  - type: default-flatpaks
+    configurations:
+      - scope: system
+        install:
+          # GNOME applications, installed from Flathub after boot.
+          - org.gnome.TextEditor
+          - org.gnome.Loupe
+          - org.gnome.Papers
+          - org.gnome.Showtime
+          - org.gnome.FileRoller
+          - org.gnome.Calculator
+          - org.gnome.Calendar
+          - org.gnome.clocks
+          - org.gnome.Contacts
+          - org.gnome.Weather
+          - org.gnome.Maps
+          - org.gnome.Snapshot
+          - org.gnome.Characters
+          - org.gnome.font-viewer
+
+          # Browsers, developer tools and communication.
+          - com.google.Chrome
+          - org.mozilla.firefox
+          - com.visualstudio.code
+          - com.discordapp.Discord
+
+          # Management UI only. No extra GNOME Shell extensions.
+          - com.mattjakeman.ExtensionManager

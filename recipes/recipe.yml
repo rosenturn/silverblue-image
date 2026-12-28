@@ -1,44 +1,71 @@
 ---
 # yaml-language-server: $schema=https://schema.blue-build.org/recipe-v1.json
-# image will be published to ghcr.io/<user>/<name>
+# Keep the existing GHCR package path.
 name: template
-# description will be included in the image's metadata
-description: This is my personal OS image.
-
-# the base image to build on top of (FROM) and the version tag to use
+description: Personal Fedora Silverblue desktop with GNOME, NVIDIA, virtualization and containers
 base-image: ghcr.io/blue-build/base-images/fedora-silverblue-nvidia-open
-image-version: latest # You can pin to a specific version of Fedora as well
+image-version: 45
 
-# module configuration, executed in order
-# you can include multiple instances of the same module
 modules:
   - type: files
     files:
       - source: system
-        destination: / # copies files/system/* (* means everything inside it) into your image's root folder /
+        destination: /
 
   - type: dnf
-    # repos:
-    #   copr:
-    #     - atim/starship
+    # Both browsers come from Flathub. Keep the rest of Silverblue intact.
+    remove:
+      auto-remove: false
+      packages:
+        - firefox
+        - firefox-langpacks
     install:
       packages:
-        - xcb-util-cursor
-    remove:
-      packages:
-        # example: removing firefox (in favor of the flatpak)
-        # "firefox" is the main package, "firefox-langpacks" is a dependency
-        - firefox
-        - firefox-langpacks # also remove firefox dependency (not required for all packages, this is a special case)
+        # Core utilities need to be available before the first Flatpak setup.
+        - ptyxis
+        - nautilus
+        - gnome-disk-utility
+        - gnome-system-monitor
+        - gnome-software
+        - gnome-online-accounts
+        - git
 
-  - type: default-flatpaks
-    configurations:
-      - notify: true # Send notification after install/uninstall is finished (true/false)
-        scope: system
-        # If no repo information is specified, Flathub will be used by default
-        install: # system flatpaks we want all users to have and not remove
-          - org.mozilla.firefox
-          - org.gnome.Loupe
-      - scope: user # Also add Flathub user repo, but no user packages
+        # Android platform tools (adb and fastboot).
+        - android-tools
 
-  - type: signing # this sets up the proper policy & signing files for signed images to work fully
+        # Local QEMU/KVM guests with NAT, UEFI and virtual TPM.
+        - virt-manager
+        - virt-install
+        - libvirt-client
+        - libvirt-daemon-kvm
+        - libvirt-daemon-config-network
+        - qemu-kvm
+        - edk2-ovmf
+        - swtpm
+
+        # Use the actual Docker CLI alongside rootless Podman.
+        - podman
+        - moby-engine
+        - docker-cli
+        - docker-compose
+        - docker-buildx
+
+  - type: systemd
+    system:
+      enabled:
+        - virtqemud.socket
+        - virtnetworkd.socket
+        - virtstoraged.socket
+        - virtlogd.socket
+        - virtlockd.socket
+        - docker.socket
+
+  - from-file: amnezia.yml
+  - from-file: flatpaks.yml
+
+  - type: brew
+    brew-analytics: false
+
+  - from-file: sota.yml
+
+  - type: signing

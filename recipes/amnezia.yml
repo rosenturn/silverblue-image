@@ -1,0 +1,28 @@
+---
+# yaml-language-server: $schema=https://schema.blue-build.org/module-list-v1.json
+modules:
+  - type: dnf
+    install:
+      packages:
+        - 7zip
+        - python3
+        - iproute
+        - iptables-nft
+        # The upstream Linux client ships only the Qt xcb platform plugin.
+        - xorg-x11-server-Xwayland
+        - xcb-util-cursor
+        - xcb-util-image
+        - xcb-util-keysyms
+        - xcb-util-renderutil
+        - xcb-util-wm
+        - libxkbcommon-x11
+        - libglvnd-opengl
+
+  - type: script
+    scripts:
+      - install-amnezia.sh
+
+  - type: systemd
+    system:
+      enabled:
+        - AmneziaVPN.service
